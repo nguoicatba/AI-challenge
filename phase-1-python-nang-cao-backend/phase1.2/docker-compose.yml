@@ -1,0 +1,34 @@
+# =============================================
+# 🐳 Docker Compose - Orchestrate services
+# =============================================
+# 📚 Docker Compose quản lý nhiều containers
+# 
+# Chạy:
+#   docker-compose up -d       # Chạy nền
+#   docker-compose down        # Dừng
+#   docker-compose logs -f     # Xem logs
+
+version: "3.8"
+
+services:
+  # --- FastAPI App ---
+  api:
+    build: .
+    container_name: fastapi-task-manager
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app              # Mount source code (hot reload)
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=sqlite:///./tasks.db
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
